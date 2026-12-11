@@ -11,3 +11,4 @@ jobs:
       - run: |
           python scripts/test_markov_chain.py
           python scripts/test_markov_signal.py
+          python scripts/test_markov_regime.py
