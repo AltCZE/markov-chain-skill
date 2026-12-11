@@ -70,27 +70,34 @@ class MarkovChain:
             return " ".join(out)
         return "".join(out)
 
-    def save(self, path):
-        data = {
+    def to_dict(self):
+        return {
             "order": self.order,
             "unit": self.unit,
-            "starts": self.starts,
+            "starts": [list(state) for state in self.starts],
             "transitions": {
                 (" ".join(state) if self.unit == "word" else "".join(state)): dict(nexts)
                 for state, nexts in self.transitions.items()
             },
         }
-        Path(path).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
 
     @classmethod
-    def load(cls, path):
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    def from_dict(cls, data):
         chain = cls(order=data["order"], unit=data["unit"])
         chain.starts = [tuple(state) for state in data["starts"]]
         for state_str, nexts in data["transitions"].items():
             state = tuple(state_str.split()) if chain.unit == "word" else tuple(state_str)
             chain.transitions[state] = defaultdict(int, nexts)
         return chain
+
+    def save(self, path):
+        Path(path).write_text(
+            json.dumps(self.to_dict(), ensure_ascii=False), encoding="utf-8"
+        )
+
+    @classmethod
+    def load(cls, path):
+        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def main(argv=None):
